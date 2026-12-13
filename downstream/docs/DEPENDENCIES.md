@@ -22,7 +22,7 @@ Ubuntu 26.04.1、CMake 4.2.3、G++ 15、Fcitx5 5.1.19。安裝依賴後關閉容
 - 使用 12M 和 60M 透過 Unix socket 測試，ㄋㄧˇ ㄏㄠˇ 與 ㄊㄞˊ ㄨㄢ 分別得到「你好」「台灣」。「我喜歡」回傳「你、這種、這個、這、吃」。
 - 外掛需 pkg-config 和 ECM。暫存安裝產生 usr/lib/x86_64-linux-gnu/fcitx5/libsloth.so。StandardPath 有棄用警告。翻譯檔 fcitx5-chewing.mo 可能與新酷音衝突，打包時需處理。未測桌面載入及套件安裝。
 
-## 公開散布前檢查
+## 授權紀錄與待確認項目
 
 | 元件 | 依據與待辦 |
 |---|---|
@@ -31,4 +31,4 @@ Ubuntu 26.04.1、CMake 4.2.3、G++ 15、Fcitx5 5.1.19。安裝依賴後關閉容
 | Fcitx5 介面 | eim.cpp 和 eim.h 標示 LGPL-2.1-or-later，準備授權及對應原始碼。 |
 | assoc_tc.tsv | model/build_assoc.py 使用 [libchewing v0.9.1](https://github.com/chewing/libchewing/tree/v0.9.1#license) 的 data/tsi.src 重建後 SHA256 相符。其 README 對程式碼標示 LGPL-2.1-or-later，需確認對資料的適用範圍。 |
 | phonetic_table.tsv | model/build_phonetic_table_tw.py 說明合併 libchewing 與 pypinyin，需補齊資料版本及授權。 |
-| 共用核心、daemon、圖示及 JSON 詞表 | v0.3.0 未見根授權，主要核心及 daemon 未見明確 SPDX。須向上游確認各項授權或取得許可後再公開散布。模型卡及前端檔頭不足以涵蓋全部元件。 |
+| 共用核心、daemon、圖示及 JSON 詞表 | v0.3.0 未見根授權，主要核心及 daemon 未見明確 SPDX。散布權限尚待上游確認。模型卡及前端檔頭不足以涵蓋全部元件。 |

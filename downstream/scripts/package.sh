@@ -25,6 +25,6 @@ cd pkg
 export DEB_BUILD_OPTIONS="noautodbgsym"
 dpkg-buildpackage -b -us -uc
 cd ..
-cp fcitx5-sloth_*.deb /out/
+cp fcitx5-sloth_*.deb fcitx5-sloth_*.buildinfo /out/
 cd /out
 sha256sum fcitx5-sloth_*.deb > SHA256SUMS

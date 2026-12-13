@@ -1,4 +1,4 @@
-Local evaluation package. Redistribution clearance is incomplete.
+Downstream Fcitx5 package. Redistribution clearance is incomplete.
 Source: https://github.com/vieenrose/sloth-zhuyin-linux
 
 Fcitx5 adapter (eim.cpp, eim.h)
