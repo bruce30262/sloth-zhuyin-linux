@@ -7,8 +7,6 @@ import re
 import shutil
 import subprocess
 import sys
-import tarfile
-import tempfile
 
 
 def output(*args):
@@ -38,19 +36,7 @@ repo = os.environ.get("GITHUB_REPOSITORY", "bruce30262/sloth-zhuyin-linux")
 release = out / "release"
 release.mkdir()
 shutil.copyfile(deb, release / deb.name)
-shutil.copyfile(out / (stem + ".buildinfo"), release / (stem + ".buildinfo"))
-info = dict(version=version, commit=commit, package_sha256=sha, **lock)
-(release / "build-info.json").write_text(json.dumps(info, indent=2) + "\n")
-with tempfile.TemporaryDirectory() as tmp:
-    subprocess.run(["dpkg-deb", "-x", deb, tmp], check=True)
-    docs = Path(tmp) / "usr/share/doc/fcitx5-sloth"
-    with tarfile.open(release / "third-party-licenses.tar.gz", "w:gz") as archive:
-        for name in ["copyright", "LICENSE.llama"]:
-            archive.add(docs / name, arcname=f"licenses/{name}")
-        for name in ["Apache-2.0", "LGPL-2.1"]:
-            archive.add(Path("/usr/share/common-licenses") / name, arcname=f"licenses/{name}")
-checks = [f"{digest(path)}  {path.name}\n" for path in sorted(release.iterdir())]
-(release / "SHA256SUMS").write_text("".join(checks))
+(release / "SHA256SUMS").write_text(f"{sha}  {deb.name}\n")
 images = "、".join(lock["test_images"])
 (out / "notes.md").write_text(f"""## 原生 Fcitx5 社群打包版
 
@@ -63,7 +49,7 @@ Ubuntu {images} amd64 容器已驗證同一份套件。需要 SSE4.2、systemd �
 若曾從原始碼安裝，請先備份設定、停用舊服務並移除舊檔。家目錄的 slothd.service 會蓋過套件設定。下載 .deb 和 SHA256SUMS 到同一目錄後執行
 
 ```bash
-grep '  {deb.name}$' SHA256SUMS | sha256sum -c -
+sha256sum -c SHA256SUMS
 sudo apt install ./{deb.name}
 ```
 
@@ -73,5 +59,5 @@ sudo apt install ./{deb.name}
 
 [上游 Sloth](https://github.com/vieenrose/sloth-zhuyin-linux/tree/{lock['upstream_commit']}) · [本次打包原始碼](https://github.com/{repo}/tree/{commit}) · [系統需求與疑難排解](https://github.com/{repo}/blob/{commit}/downstream/docs/DEPENDENCIES.md)
 
-部分核心程式與資料的散布許可仍待上游確認。build-info.json 記錄模型、建置映像與來源版本。
+部分核心程式與資料的散布許可仍待上游確認。
 """)

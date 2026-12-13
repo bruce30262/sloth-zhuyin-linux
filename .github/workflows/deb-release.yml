@@ -35,9 +35,9 @@ jobs:
         run: |
           (cd downstream/out && sha256sum -c SHA256SUMS)
           python3 downstream/tests/test-matrix.py downstream/out/fcitx5-sloth_*_amd64.deb
-      - name: Bundle provenance and checksums
+      - name: Prepare package and checksum
         run: python3 downstream/scripts/release.py "$GITHUB_REF_NAME"
-      - name: Check unpacked package, notices and release metadata
+      - name: Scan package and release notes
         run: ./downstream/scripts/scan.sh release
       - name: Publish verified files
         working-directory: downstream/out
@@ -45,5 +45,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           (cd release && sha256sum -c SHA256SUMS)
-          gh release create "$GITHUB_REF_NAME" release/* --verify-tag \
+          gh release create "$GITHUB_REF_NAME" "release/fcitx5-sloth_${GITHUB_REF_NAME#deb-v}_amd64.deb" release/SHA256SUMS --verify-tag \
             --title "Sloth IME · Fcitx5 ${GITHUB_REF_NAME#deb-v}" --notes-file notes.md

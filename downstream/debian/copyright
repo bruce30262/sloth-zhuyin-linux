@@ -8,7 +8,7 @@ LGPL-2.1-or-later. See /usr/share/common-licenses/LGPL-2.1.
 llama.cpp and ggml: see LICENSE.llama in this directory.
 JSON for Modern C++: Copyright 2013-2023 Niels Lohmann, MIT.
 Models: Luigi/sloth-ime-models, Apache-2.0.
-See /usr/share/common-licenses/Apache-2.0 and the attached source metadata.
+See /usr/share/common-licenses/Apache-2.0 and dependencies.lock in this directory.
 
 MIT license for JSON for Modern C++:
 Permission is hereby granted, free of charge, to any person obtaining a copy

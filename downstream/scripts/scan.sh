@@ -16,9 +16,9 @@ case ${1:-history} in
     trap 'rm -r -- "$tmp"' EXIT
     cp downstream/out/release/* downstream/out/notes.md "$tmp/"
     dpkg-deb -x "$tmp"/*.deb "$tmp/pkg"
-    tar -xzf "$tmp/third-party-licenses.tar.gz" -C "$tmp"
     test ! -e "$tmp/pkg/usr/share/doc/fcitx5-sloth/DEPENDENCIES.md"
-    test ! -e "$tmp/licenses/DEPENDENCIES.md"
+    test -s "$tmp/pkg/usr/share/doc/fcitx5-sloth/copyright"
+    test -s "$tmp/pkg/usr/share/doc/fcitx5-sloth/LICENSE.llama"
     docker run "${opts[@]}" -v "$tmp:/scan:ro" "$image" dir --redact=100 /scan
     ;;
   *) echo "Usage: $0 [history|release]" >&2; exit 2 ;;

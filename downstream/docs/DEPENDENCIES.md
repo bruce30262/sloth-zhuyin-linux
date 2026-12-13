@@ -17,7 +17,7 @@
 從[同一個發行版本](https://github.com/bruce30262/sloth-zhuyin-linux/releases/latest)下載 `SHA256SUMS`，與該版本的 `.deb` 放在同一資料夾。在該資料夾執行以下指令。
 
 ```bash
-sha256sum --ignore-missing -c SHA256SUMS
+sha256sum -c SHA256SUMS
 ```
 
 確認 **目標 .deb 檔名** 旁顯示 `OK` 或「成功」後，再依[安裝步驟](../README.md#安裝或升級)操作。若驗證失敗或沒有列出該檔案，請重新下載同一版本的兩個檔案。
@@ -41,4 +41,4 @@ sha256sum --ignore-missing -c SHA256SUMS
 
 ## 元件來源與授權
 
-[模型](https://huggingface.co/Luigi/sloth-ime-models)標示 Apache-2.0，[llama.cpp](https://github.com/ggml-org/llama.cpp/blob/bc0ef001bc13992e14fa829143eb4bc6cad8d6fd/LICENSE) 與 nlohmann/json 標示 MIT，Fcitx5 介面檔案標示 LGPL-2.1-or-later。部分核心程式、詞表與圖示的散布授權仍待確認。各版本的來源與授權文字見發行頁面的 `build-info.json` 和 `third-party-licenses.tar.gz`。
+[模型](https://huggingface.co/Luigi/sloth-ime-models)標示 Apache-2.0，[llama.cpp](https://github.com/ggml-org/llama.cpp/blob/bc0ef001bc13992e14fa829143eb4bc6cad8d6fd/LICENSE) 與 nlohmann/json 標示 MIT，Fcitx5 介面檔案標示 LGPL-2.1-or-later。部分核心程式、詞表與圖示的散布授權仍待確認。安裝後可在 `/usr/share/doc/fcitx5-sloth/` 查看授權說明和相依元件版本。
