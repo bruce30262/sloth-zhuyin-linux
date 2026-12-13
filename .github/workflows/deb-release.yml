@@ -25,6 +25,8 @@ jobs:
           version=$(dpkg-parsechangelog -l downstream/debian/changelog -S Version)
           test "$GITHUB_REF_NAME" = "deb-v$version"
           git merge-base --is-ancestor "$(jq -r .upstream_commit downstream/dependencies.lock)" HEAD
+      - name: Scan commit history with Gitleaks
+        run: ./downstream/scripts/scan.sh history
       - name: Build one package
         env:
           JOBS: "2"
@@ -35,6 +37,8 @@ jobs:
           python3 downstream/tests/test-matrix.py downstream/out/fcitx5-sloth_*_amd64.deb
       - name: Bundle provenance and checksums
         run: python3 downstream/scripts/release.py "$GITHUB_REF_NAME"
+      - name: Check unpacked package, notices and release metadata
+        run: ./downstream/scripts/scan.sh release
       - name: Publish verified files
         working-directory: downstream/out
         env:

@@ -1,16 +1,29 @@
 name: Fcitx5 Debian compatibility
 on:
   push:
-    branches: [downstream]
+    branches: ['**']
   pull_request:
-    branches: [downstream]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Scan commit history with Gitleaks
+        run: ./downstream/scripts/scan.sh history
+
   build-and-test:
+    needs: scan
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/downstream' || github.base_ref == 'downstream'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -21,7 +34,7 @@ jobs:
         env:
           JOBS: "2"
         run: ./downstream/scripts/build-deb.sh
-      # Keep the package on this runner pending redistribution clearance.
+      # Only the tagged release workflow publishes packages.
       - name: Test the same package on every pinned Ubuntu image
         run: |
           (cd downstream/out && sha256sum -c SHA256SUMS)
