@@ -45,7 +45,7 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["dpkg-deb", "-x", deb, tmp], check=True)
     docs = Path(tmp) / "usr/share/doc/fcitx5-sloth"
     with tarfile.open(release / "third-party-licenses.tar.gz", "w:gz") as archive:
-        for name in ["copyright", "LICENSE.llama", "DEPENDENCIES.md"]:
+        for name in ["copyright", "LICENSE.llama"]:
             archive.add(docs / name, arcname=f"licenses/{name}")
         for name in ["Apache-2.0", "LGPL-2.1"]:
             archive.add(Path("/usr/share/common-licenses") / name, arcname=f"licenses/{name}")
@@ -71,7 +71,7 @@ sudo apt install ./{deb.name}
 
 ### 來源
 
-[上游 Sloth](https://github.com/vieenrose/sloth-zhuyin-linux/tree/{lock['upstream_commit']}) · [本次打包原始碼](https://github.com/{repo}/tree/{commit}) · [依賴及授權紀錄](https://github.com/{repo}/blob/{commit}/downstream/docs/DEPENDENCIES.md)
+[上游 Sloth](https://github.com/vieenrose/sloth-zhuyin-linux/tree/{lock['upstream_commit']}) · [本次打包原始碼](https://github.com/{repo}/tree/{commit}) · [系統需求與疑難排解](https://github.com/{repo}/blob/{commit}/downstream/docs/DEPENDENCIES.md)
 
 部分核心程式與資料的散布許可仍待上游確認。build-info.json 記錄模型、建置映像與來源版本。
 """)

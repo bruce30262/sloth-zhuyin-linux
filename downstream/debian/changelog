@@ -1,3 +1,10 @@
+fcitx5-sloth (0.3.0-5) noble; urgency=medium
+
+  * Keep troubleshooting and development notes outside binary and license archives.
+  * Verify release contents before publication.
+
+ -- bruce30262 <bruce30262@users.noreply.github.com>  Sun, 13 Dec 2026 12:35:00 +0000
+
 fcitx5-sloth (0.3.0-4) noble; urgency=medium
 
   * Publish the dual-tested amd64 package with source and build metadata.
