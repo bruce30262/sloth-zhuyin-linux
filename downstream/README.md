@@ -15,6 +15,8 @@ JOBS=4 ./downstream/scripts/build-deb.sh
 
 ## 建置與支援政策
 
+維護者請參閱[同步上游與正式發版](docs/MAINTENANCE.md)。
+
 以 Ubuntu 24.04 amd64 編譯一次，對同一份 .deb 平行執行 24.04、26.04 容器驗收。每個容器都會核對系統版本及同一個 SHA256。任一版本失敗，整體驗收也會失敗。要新增測試版本，請在 dependencies.lock 的 test_images 加入固定 digest 的映像。build.ubuntu 指定其中的建置基底。
 
 [下游 CI](../.github/workflows/deb-build.yml) 在 PR 至 downstream、push 至 downstream 或手動觸發時執行。在同一個 runner 執行建置與測試，不上傳 .deb。上游 ci.yml 另有自己的觸發條件。只有推送與 changelog 一致的 deb-v* 標籤才會觸發[發版流程](../.github/workflows/deb-release.yml)。
