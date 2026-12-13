@@ -9,6 +9,7 @@ doc := $(root)/usr/share/doc/fcitx5-sloth
 
 override_dh_auto_install:
 	DESTDIR=$(root) cmake --install ../addon
+	python3 /src/downstream/scripts/appstream.py $(root)/usr/share
 	install -d $(lib) $(data)/models $(doc)
 	install -m755 ../daemon/slothd_slothe $(lib)/
 	patchelf --set-rpath '$$ORIGIN' $(lib)/slothd_slothe

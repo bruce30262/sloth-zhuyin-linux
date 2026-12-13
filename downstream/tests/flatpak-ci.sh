@@ -4,6 +4,9 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 : "${RUNNER_TEMP:?requires a disposable runner}"
 app=org.fcitx.Fcitx5
+version=$(dpkg-parsechangelog -l downstream/debian/changelog -S Version)
+flatpak list --user --runtime --columns=application,version |
+    grep -Fx "$app.Addon.Sloth"$'\t'"$version"
 profile="$HOME/.var/app/$app/config/fcitx5/profile"
 mkdir -p "$(dirname "$profile")"
 test ! -e "$profile"

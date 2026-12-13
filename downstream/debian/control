@@ -2,9 +2,10 @@ Source: fcitx5-sloth
 Section: utils
 Priority: optional
 Maintainer: bruce30262 <bruce30262@users.noreply.github.com>
-Build-Depends: debhelper-compat (= 13), patchelf, cmake
+Build-Depends: debhelper-compat (= 13), patchelf, cmake, python3
 Rules-Requires-Root: no
-Homepage: https://github.com/bruce30262/sloth-zhuyin-linux
+Homepage: https://github.com/vieenrose/sloth-zhuyin-linux
+Vcs-Browser: https://github.com/bruce30262/sloth-zhuyin-linux/tree/downstream
 
 Package: fcitx5-sloth
 Architecture: amd64

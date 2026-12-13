@@ -26,6 +26,7 @@ flatpak build-init --type=extension "$tmp/build" "$id" "$sdk" "$app" stable
 grep -Fxq "runtime=$runtime" "$tmp/build/metadata"
 flatpak build --unshare=network --filesystem="$src:ro" --filesystem="$out/cache:ro" \
     --env=JOBS="${JOBS:-8}" "$tmp/build" bash "$src/downstream/flatpak/package.sh" "$src" "$out/cache"
+python3 downstream/scripts/appstream.py --flatpak "$tmp/build/files/share"
 flatpak build-export --runtime --files=files "$tmp/repo" "$tmp/build" stable
 name="fcitx5-sloth_${version}_x86_64.flatpak"
 flatpak build-bundle --runtime "$tmp/repo" "$tmp/$name" "$id" stable
