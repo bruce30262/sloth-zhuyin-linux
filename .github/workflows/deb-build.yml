@@ -1,0 +1,28 @@
+name: Fcitx5 Debian compatibility
+on:
+  push:
+    branches: [downstream]
+  pull_request:
+    branches: [downstream]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build one native Fcitx5 package
+        env:
+          JOBS: "2"
+        run: ./downstream/scripts/build-deb.sh
+      # Keep the package on this runner pending redistribution clearance.
+      - name: Test the same package on every pinned Ubuntu image
+        run: |
+          (cd downstream/out && sha256sum -c SHA256SUMS)
+          python3 downstream/tests/test-matrix.py downstream/out/fcitx5-sloth_*_amd64.deb
