@@ -1,0 +1,27 @@
+#!/usr/bin/make -f
+root := $(CURDIR)/debian/fcitx5-sloth
+lib := $(root)/usr/lib/sloth-ime
+data := $(root)/usr/share/sloth
+doc := $(root)/usr/share/doc/fcitx5-sloth
+
+%:
+	dh $@
+
+override_dh_auto_install:
+	DESTDIR=$(root) cmake --install ../addon
+	install -d $(lib) $(data)/models $(doc)
+	install -m755 ../daemon/slothd_slothe $(lib)/
+	patchelf --set-rpath '$$ORIGIN' $(lib)/slothd_slothe
+	cp -a ../llama/build/bin/lib*.so.* $(lib)/
+	install -m644 /src/model/slothe_t_12m/slothe-t-12m-256x12.gguf /out/cache/pred_q35_60m-q4.gguf $(data)/models/
+	install -m644 /src/space-static/enc/syl_vocab.json /src/space-static/enc/char2id.json $(data)/
+	install -m644 ../llama/LICENSE $(doc)/LICENSE.llama
+	install -m644 /src/downstream/dependencies.lock /src/downstream/docs/DEPENDENCIES.md $(doc)/
+
+override_dh_installsystemduser:
+	dh_installsystemduser --name=slothd
+
+override_dh_makeshlibs:
+
+override_dh_shlibdeps:
+	dh_shlibdeps -l$(lib)

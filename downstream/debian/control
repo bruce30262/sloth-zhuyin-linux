@@ -1,0 +1,14 @@
+Source: fcitx5-sloth
+Section: utils
+Priority: optional
+Maintainer: bruce30262 <bruce30262@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), patchelf, cmake
+Rules-Requires-Root: no
+Homepage: https://github.com/bruce30262/sloth-zhuyin-linux
+
+Package: fcitx5-sloth
+Architecture: amd64
+Depends: ${shlibs:Depends}, ${misc:Depends}, fcitx5, systemd, hicolor-icon-theme, gtk-update-icon-cache
+Description: Offline Traditional Chinese Zhuyin and English input for Fcitx5
+ Includes the Sloth input method, a per-user decoding service, its private
+ CPU runtime, and the 12M conversion and 60M next-word models.

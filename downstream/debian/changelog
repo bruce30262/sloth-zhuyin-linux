@@ -1,0 +1,17 @@
+fcitx5-sloth (0.3.0-3) UNRELEASED; urgency=medium
+
+  * Clean up the per-user socket when the decoder stops.
+
+ -- bruce30262 <bruce30262@users.noreply.github.com>  Sun, 13 Dec 2026 20:01:00 +0800
+
+fcitx5-sloth (0.3.0-2) UNRELEASED; urgency=medium
+
+  * Build on Ubuntu 24.04 for both Ubuntu 24.04 and 26.04.
+
+ -- bruce30262 <bruce30262@users.noreply.github.com>  Sun, 13 Dec 2026 20:00:00 +0800
+
+fcitx5-sloth (0.3.0-1) UNRELEASED; urgency=medium
+
+  * Local Ubuntu 26.04 build with the Fcitx5 addon and offline decoder.
+
+ -- bruce30262 <bruce30262@users.noreply.github.com>  Sun, 13 Dec 2026 19:30:00 +0800

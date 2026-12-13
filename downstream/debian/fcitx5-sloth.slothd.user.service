@@ -1,0 +1,20 @@
+[Unit]
+Description=Sloth IME offline Zhuyin decoder
+
+[Service]
+Type=simple
+ExecStart=/usr/lib/sloth-ime/slothd_slothe \
+    -m /usr/share/sloth/models/slothe-t-12m-256x12.gguf \
+    -t /usr/share/sloth/phonetic_table.tsv \
+    -v /usr/share/sloth/syl_vocab.json \
+    -j /usr/share/sloth/char2id.json \
+    -p /usr/share/sloth/models/pred_q35_60m-q4.gguf
+# The daemon binds a filesystem socket but does not unlink it on SIGTERM.
+ExecStopPost=/bin/sh -c 'if [ -S "%t/slothd.sock" ]; then unlink "%t/slothd.sock"; fi'
+Restart=on-failure
+RestartSec=2
+Nice=5
+UMask=0077
+
+[Install]
+WantedBy=default.target
