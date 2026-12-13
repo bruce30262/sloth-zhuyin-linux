@@ -1,34 +1,44 @@
-# Ubuntu amd64 相依項目
+# 系統需求與疑難排解
 
-[dependencies.lock](../dependencies.lock) 為 JSON，固定 v0.3.0 基準、容器基底、llama.cpp、模型和詞表。APT 套件版本仍隨套件庫更新。
+一般安裝只需下載 `.deb`。APT 會處理系統相依套件，可能需要連網。注音轉換、次詞聯想模型和推論所需的函式庫都已內含，無須另裝 AI 工具。
 
-把 downloads 的兩個 URL 依鍵名下載到同一目錄。解壓或載入模型前在 repo 根目錄執行以下指令，任何錯誤都應中止建置。需要 Python 3.11 以上。
+## 安裝前檢查
 
-```sh
-python3 downstream/scripts/verify-dependencies.py /path/to/downloads
+| 項目 | 需求 | 檢查方式 |
+|---|---|---|
+| 系統 | Ubuntu 24.04 或 26.04 | 執行 `lsb_release -ds` |
+| 架構 | amd64 | 執行 `dpkg --print-architecture` |
+| 處理器 | 支援 SSE4.2 | 執行 `grep -m1 -ow sse4_2 /proc/cpuinfo`，應顯示 `sse4_2` |
+| 輸入法 | 桌面使用原生 Fcitx5 | 執行 `fcitx5 -v` 查看版本。僅使用 Flatpak 版時無法載入樹懶 |
+| 背景服務 | systemd 使用者工作階段 | 在桌面終端機執行 `systemctl --user status`，確認可連上使用者服務 |
+
+## 驗證下載檔案（選用）
+
+從[同一個發行版本](https://github.com/bruce30262/sloth-zhuyin-linux/releases/latest)下載 `SHA256SUMS`，與該版本的 `.deb` 放在同一資料夾。在該資料夾執行以下指令。
+
+```bash
+sha256sum --ignore-missing -c SHA256SUMS
 ```
 
-12M 直接使用 repo 內的檔案。兩個 GGUF 已比對 [LFS SHA256](https://huggingface.co/api/models/Luigi/sloth-ime-models/tree/e7d13c9c451dc01ab9546be53c574f4dbe0fdd54)。更新時需獨立核對來源後才更換鎖定值。
+確認 **目標 .deb 檔名** 旁顯示 `OK` 或「成功」後，再依[安裝步驟](../README.md#安裝或升級)操作。若驗證失敗或沒有列出該檔案，請重新下載同一版本的兩個檔案。
 
-## 2026-12-13 雙版本驗證
+## 從原始碼安裝過樹懶
 
-0.3.0-2 使用 Ubuntu 24.04、G++ 13、CMake 3.28.3、Fcitx5 5.1.7 建置。產物要求 libc6 ≥ 2.38 和 Fcitx5 函式庫 ≥ 5.1.7。同一份套件通過 Ubuntu 24.04.5 和 26.04.1 乾淨容器的安裝、外掛載入、離線推論和清除測試。實際桌面與 Mint 尚待驗證。
+先備份個人設定與詞庫。執行 `systemctl --user cat slothd.service` 查看服務來源。若服務來自家目錄的 `~/.config/systemd/user/slothd.service`，請先完成步驟 1 和 2，避免它覆蓋新版設定。若沒有這個檔案，直接從步驟 3 開始。
 
-## 2026-12-13 初版建置紀錄（0.3.0-1）
+1. 執行 `systemctl --user disable --now slothd.service` 停用舊服務。
+2. 將家目錄中的舊服務檔移到備份位置，再執行 `systemctl --user daemon-reload`。
+3. 依原建置目錄的 `install_manifest.txt` 核對舊版安裝檔，只移除確認屬於手動安裝的檔案。保留其他輸入法共用的檔案。
+4. 回到[安裝步驟](../README.md#安裝或升級)安裝新版。
 
-Ubuntu 26.04.1、CMake 4.2.3、G++ 15、Fcitx5 5.1.19。安裝依賴後關閉容器網路，使用 Ninja Release 建置 llama、ggml、ggml-cpu、ggml-base、slothd_slothe 和 Fcitx5 addon。CPU 後端使用 SSE4.2，未啟用 AVX 或 native 最佳化。
+## 找不到「樹懶」或無法選字
 
-- 七個檔案校驗通過，空白 predictor 的測試回傳 1。
-- 使用 12M 和 60M 透過 Unix socket 測試，ㄋㄧˇ ㄏㄠˇ 與 ㄊㄞˊ ㄨㄢ 分別得到「你好」「台灣」。「我喜歡」回傳「你、這種、這個、這、吃」。
-- 外掛需 pkg-config 和 ECM。暫存安裝產生 usr/lib/x86_64-linux-gnu/fcitx5/libsloth.so。StandardPath 有棄用警告。翻譯檔 fcitx5-chewing.mo 可能與新酷音衝突，打包時需處理。未測桌面載入及套件安裝。
+- **找不到輸入法** — 確認桌面正在使用原生 Fcitx5。開啟 Fcitx 5 設定，取消「只顯示目前語言」篩選後再搜尋「樹懶」。
+- **可以輸入注音，但沒有候選字** — 執行 `systemctl --user status slothd.service`。正常狀態為 `active (running)`。若服務未啟動，執行 `systemctl --user restart slothd.service` 後再試。
+- **升級後仍使用舊版** — 完整登出所有桌面工作階段再登入，或重新開機。若仍有問題，執行 `systemctl --user cat slothd.service`，確認啟動的程式是 `/usr/lib/sloth-ime/slothd_slothe`。
 
-## 授權紀錄與待確認項目
+若問題持續，可執行 `journalctl --user -u slothd.service -b -n 20 --no-pager` 查看最近的錯誤訊息。分享紀錄前請移除個人資料與輸入內容。
 
-| 元件 | 依據與待辦 |
-|---|---|
-| 12M、60M GGUF | [模型卡](https://huggingface.co/Luigi/sloth-ime-models/blob/e7d13c9c451dc01ab9546be53c574f4dbe0fdd54/README.md) 列出兩者並標示 Apache-2.0。整理授權全文及聲明。 |
-| llama.cpp、ggml、JSON | [llama.cpp 根授權](https://github.com/ggml-org/llama.cpp/blob/bc0ef001bc13992e14fa829143eb4bc6cad8d6fd/LICENSE) 與 engine/common/nlohmann/json.hpp 標示 MIT。保留著作權及授權文字，核對最終連入的第三方元件。 |
-| Fcitx5 介面 | eim.cpp 和 eim.h 標示 LGPL-2.1-or-later，準備授權及對應原始碼。 |
-| assoc_tc.tsv | model/build_assoc.py 使用 [libchewing v0.9.1](https://github.com/chewing/libchewing/tree/v0.9.1#license) 的 data/tsi.src 重建後 SHA256 相符。其 README 對程式碼標示 LGPL-2.1-or-later，需確認對資料的適用範圍。 |
-| phonetic_table.tsv | model/build_phonetic_table_tw.py 說明合併 libchewing 與 pypinyin，需補齊資料版本及授權。 |
-| 共用核心、daemon、圖示及 JSON 詞表 | v0.3.0 未見根授權，主要核心及 daemon 未見明確 SPDX。散布權限尚待上游確認。模型卡及前端檔頭不足以涵蓋全部元件。 |
+## 元件來源與授權
+
+[模型](https://huggingface.co/Luigi/sloth-ime-models)標示 Apache-2.0，[llama.cpp](https://github.com/ggml-org/llama.cpp/blob/bc0ef001bc13992e14fa829143eb4bc6cad8d6fd/LICENSE) 與 nlohmann/json 標示 MIT，Fcitx5 介面檔案標示 LGPL-2.1-or-later。部分核心程式、詞表與圖示的散布授權仍待確認。各版本的來源與授權文字見發行頁面的 `build-info.json` 和 `third-party-licenses.tar.gz`。
