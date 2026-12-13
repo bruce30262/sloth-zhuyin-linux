@@ -1,0 +1,135 @@
+name: Fcitx5 packages
+on:
+  push:
+    branches: ['**']
+    tags: ['deb-v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Validate release tag and ancestry
+        if: github.ref_type == 'tag'
+        run: |
+          git merge-base --is-ancestor HEAD origin/downstream
+          version=$(dpkg-parsechangelog -l downstream/debian/changelog -S Version)
+          test "$GITHUB_REF_NAME" = "deb-v$version"
+          git merge-base --is-ancestor "$(jq -r .upstream_commit downstream/dependencies.lock)" HEAD
+      - run: python3 downstream/tests/test-paths.py
+      - run: ./downstream/scripts/scan.sh history
+
+  build:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        format: [deb, flatpak]
+    env:
+      JOBS: '2'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install Flatpak and X11 test tools
+        if: matrix.format == 'flatpak'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends flatpak ostree dbus-x11 xvfb xauth \
+            fcitx5 fcitx5-frontend-gtk3 gir1.2-gtk-3.0 python3-gi libxtst6
+      - name: Install Fcitx5, matching SDK and McBopomofo
+        if: matrix.format == 'flatpak'
+        run: |
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user --noninteractive -y --no-related flathub org.fcitx.Fcitx5//stable org.fcitx.Fcitx5.Addon.McBopomofo//stable
+          flatpak install --user --noninteractive -y --no-related flathub "$(flatpak info --user --show-sdk org.fcitx.Fcitx5)"
+          flatpak list --user
+      - name: Compile from verified inputs
+        run: ./downstream/scripts/build-${{ matrix.format }}.sh
+      - name: Test Debian on all pinned Ubuntu images
+        if: matrix.format == 'deb'
+        run: python3 downstream/tests/test-matrix.py downstream/out/fcitx5-sloth_*_amd64.deb
+      - name: Install the Flatpak bundle
+        if: matrix.format == 'flatpak'
+        run: flatpak install --user --noninteractive -y ./downstream/out/*_x86_64.flatpak
+      - name: Test offline GTK input, switching and decoder recovery
+        if: matrix.format == 'flatpak'
+        run: |
+          export XDG_RUNTIME_DIR=$(mktemp -d)
+          timeout 120 dbus-run-session -- xvfb-run -a ./downstream/tests/flatpak-ci.sh
+      - name: Verify checksums and scan unpacked contents
+        run: |
+          (cd downstream/out && sha256sum -c SHA256SUMS)
+          ./downstream/scripts/scan.sh ${{ matrix.format }} downstream/out/*.${{ matrix.format }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.format }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+          path: |
+            downstream/out/*.${{ matrix.format }}
+            downstream/out/SHA256SUMS
+
+  prepare:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: downstream/out/inputs
+          pattern: '{deb,flatpak}'
+      - name: Verify both tested files and combine checksums
+        run: |
+          version=$(dpkg-parsechangelog -l downstream/debian/changelog -S Version)
+          python3 downstream/scripts/release.py "deb-v$version"
+          (cd downstream/out/release && sha256sum -c SHA256SUMS)
+          ./downstream/scripts/scan.sh notes
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        with:
+          name: verified-release
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+          path: |
+            downstream/out/release
+            downstream/out/notes.md
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: prepare
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: verified-release
+      - name: Publish only the two packages and SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version=${GITHUB_REF_NAME#deb-v}
+          stem="release/fcitx5-sloth_${version}"
+          (cd release && sha256sum -c SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" "${stem}_amd64.deb" "${stem}_x86_64.flatpak" release/SHA256SUMS \
+            --verify-tag --title "Sloth IME · Fcitx5 $version" --notes-file notes.md

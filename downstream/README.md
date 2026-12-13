@@ -2,7 +2,12 @@
 
 支援繁體中文注音與英文混打。套件已包含模型與詞庫，安裝後可離線使用，無須自行編譯。
 
-適用於 **Ubuntu 24.04、26.04（amd64）** 的原生 Fcitx5。Flatpak 版 Fcitx5 無法載入此外掛。曾從原始碼安裝的使用者，請先查看[舊版處理方式](docs/DEPENDENCIES.md#從原始碼安裝過樹懶)。
+請依桌面正在使用的 Fcitx5 選擇一種安裝方式。
+
+- 原生 Fcitx5（Ubuntu 24.04、26.04 amd64）請下載 `.deb`，依下方步驟安裝。
+- Flatpak 版 Fcitx5（x86_64）請下載 `.flatpak`，依 [Flatpak 安裝說明](docs/FLATPAK.md) 操作。
+
+曾從原始碼安裝的使用者，請先查看[舊版處理方式](docs/DEPENDENCIES.md#從原始碼安裝過樹懶)。
 
 ## 安裝或升級
 

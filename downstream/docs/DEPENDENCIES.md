@@ -1,6 +1,6 @@
 # 系統需求與疑難排解
 
-一般安裝只需下載 `.deb`。APT 會處理系統相依套件，可能需要連網。注音轉換、次詞聯想模型和推論所需的函式庫都已內含，無須另裝 AI 工具。
+本頁適用於原生 Fcitx5 的 `.deb`。使用 Flatpak 版請看 [Flatpak 安裝說明](FLATPAK.md)。APT 會處理系統相依套件，可能需要連網。注音轉換、次詞聯想模型和推論所需的函式庫都已內含，無須另裝 AI 工具。
 
 ## 安裝前檢查
 
@@ -9,7 +9,7 @@
 | 系統 | Ubuntu 24.04 或 26.04 | 執行 `lsb_release -ds` |
 | 架構 | amd64 | 執行 `dpkg --print-architecture` |
 | 處理器 | 支援 SSE4.2 | 執行 `grep -m1 -ow sse4_2 /proc/cpuinfo`，應顯示 `sse4_2` |
-| 輸入法 | 桌面使用原生 Fcitx5 | 執行 `fcitx5 -v` 查看版本。僅使用 Flatpak 版時無法載入樹懶 |
+| 輸入法 | 桌面使用原生 Fcitx5 | 執行 `fcitx5 -v` 查看版本。Flatpak 版無法載入 `.deb` 內的外掛 |
 | 背景服務 | systemd 使用者工作階段 | 在桌面終端機執行 `systemctl --user status`，確認可連上使用者服務 |
 
 ## 驗證下載檔案（選用）
@@ -17,7 +17,7 @@
 從[同一個發行版本](https://github.com/bruce30262/sloth-zhuyin-linux/releases/latest)下載 `SHA256SUMS`，與該版本的 `.deb` 放在同一資料夾。在該資料夾執行以下指令。
 
 ```bash
-sha256sum -c SHA256SUMS
+sha256sum --ignore-missing -c SHA256SUMS
 ```
 
 確認 **目標 .deb 檔名** 旁顯示 `OK` 或「成功」後，再依[安裝步驟](../README.md#安裝或升級)操作。若驗證失敗或沒有列出該檔案，請重新下載同一版本的兩個檔案。

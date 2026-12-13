@@ -1,6 +1,8 @@
 # Flatpak 版樹懶輸入法
 
-這是給 Flatpak 版 Fcitx 5 使用的 x86_64 測試套件，尚未正式發布。模型和解碼器都在套件內，可離線輸入。安裝前請確認電腦支援 SSE4.2，桌面使用的是 Flatpak 版 Fcitx 5。
+這是給 Flatpak 版 Fcitx 5 使用的 x86_64 套件。模型和解碼器都在套件內，可離線輸入。安裝前請確認電腦支援 SSE4.2，桌面使用的是 Flatpak 版 Fcitx 5。
+
+已在 X11 驗證輸入、聯想和圖示。GNOME 與 KDE Plasma 的 Wayland 桌面整合仍待驗證。
 
 ## 安裝與升級
 
@@ -11,7 +13,7 @@
    flatpak ps
    ```
 
-2. 將測試用的 `.flatpak` 和同版 `SHA256SUMS` 放在同一個目錄。只保留一個版本的樹懶安裝檔，在該目錄執行 `sha256sum --ignore-missing -c SHA256SUMS`，確認 **.flatpak 檔名** 旁顯示 `OK` 或「成功」。
+2. 從[下載頁面](https://github.com/bruce30262/sloth-zhuyin-linux/releases/latest)取得 `.flatpak` 和同版 `SHA256SUMS`，放在同一個目錄。只保留一個版本的樹懶安裝檔，在該目錄執行 `sha256sum --ignore-missing -c SHA256SUMS`，確認 **.flatpak 檔名** 旁顯示 `OK` 或「成功」。
 3. 依 Fcitx 5 的安裝範圍選一條指令。升級時直接使用新版安裝檔。
 
    | 安裝範圍 | 指令 |
