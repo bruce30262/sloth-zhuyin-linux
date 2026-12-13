@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "upstream_commit": "6b6cbc1e96374f98ff6187fb4a6f5bddc187ac58",
+  "build": {
+    "platform": "linux/amd64",
+    "packages": [
+      "cmake",
+      "ninja-build",
+      "g++",
+      "libfcitx5core-dev",
+      "libfcitx5config-dev",
+      "libfcitx5utils-dev",
+      "extra-cmake-modules",
+      "gettext",
+      "libfmt-dev",
+      "python3",
+      "pkg-config"
+    ],
+    "llama_cmake": [
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DGGML_NATIVE=OFF",
+      "-DGGML_AVX=OFF",
+      "-DGGML_AVX2=OFF",
+      "-DGGML_BMI2=OFF",
+      "-DGGML_FMA=OFF",
+      "-DGGML_F16C=OFF",
+      "-DLLAMA_BUILD_COMMON=OFF",
+      "-DLLAMA_BUILD_MTMD=OFF",
+      "-DLLAMA_BUILD_TOOLS=OFF",
+      "-DLLAMA_BUILD_EXAMPLES=OFF",
+      "-DLLAMA_BUILD_TESTS=OFF"
+    ],
+    "ubuntu": "24.04"
+  },
+  "downloads": {
+    "llama.tar.gz": {
+      "url": "https://codeload.github.com/ggml-org/llama.cpp/tar.gz/bc0ef001bc13992e14fa829143eb4bc6cad8d6fd",
+      "bytes": 41022643,
+      "sha256": "be979d165978bf521b6ec13c1ef4b535510d4e9616b4408423df26a9f3e1f0b9"
+    },
+    "pred_q35_60m-q4.gguf": {
+      "url": "https://huggingface.co/Luigi/sloth-ime-models/resolve/e7d13c9c451dc01ab9546be53c574f4dbe0fdd54/pred_q35_60m-q4.gguf",
+      "bytes": 46035936,
+      "sha256": "f3c75593dbd931a2fdc89a742e95576e774e163291ea651a16084a7ddf1edd7d"
+    }
+  },
+  "repository": {
+    "model/slothe_t_12m/slothe-t-12m-256x12.gguf": {
+      "bytes": 10115712,
+      "sha256": "e68cf9ee8b8d444bf0407addd20a79d5149d9ebbca0162971277e09918a7c151",
+      "reference_url": "https://huggingface.co/Luigi/sloth-ime-models/resolve/e7d13c9c451dc01ab9546be53c574f4dbe0fdd54/slothe-t-12m-256x12.gguf"
+    },
+    "space-static/enc/syl_vocab.json": {
+      "bytes": 27212,
+      "sha256": "328e1c19602e168d51c71640495a3e480e61166f5eb56729395d8dec6514e40c"
+    },
+    "space-static/enc/char2id.json": {
+      "bytes": 207128,
+      "sha256": "e3c4a26e8c89aa5903b3ff9557758ba91a14484a5f4ac0518ca87000d9033e07"
+    },
+    "model/phonetic_table.tsv": {
+      "bytes": 111518,
+      "sha256": "d0fc741e22594acd58af806efd4c5070f6bf0298e6d4ebc47efbb52c4fa3e13f"
+    },
+    "model/assoc_tc.tsv": {
+      "bytes": 152946,
+      "sha256": "23b0788b77512e7a99226655dbd65871e24fcd3440ae7647261bab603ea56f36"
+    }
+  },
+  "test_images": {
+    "24.04": "ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391",
+    "26.04": "ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd"
+  }
+}
