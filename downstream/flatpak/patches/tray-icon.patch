@@ -1,0 +1,28 @@
+--- a/src/eim.h
++++ b/src/eim.h
+@@ -38,6 +38,7 @@
+ #include "core.h"
+ #include "segment.h"
+ #include "zhuyin.h"
++#include "trayicon.h"
+
+ namespace fcitx {
+ FCITX_CONFIG_ENUM_NAME_WITH_I18N(CandidateLayoutHint, N_("Not Set"),
+@@ -91,6 +92,9 @@
+ public:
+     ChewingEngine(Instance *instance);
+     ~ChewingEngine();
++    std::string overrideIcon(const InputMethodEntry &) override {
++        return trayIcon_.path();
++    }
+     Instance *instance() { return instance_; }
+     const ChewingConfig &config() { return config_; }
+     void keyEvent(const InputMethodEntry &entry, KeyEvent &keyEvent) override;
+@@ -145,6 +149,7 @@
+     // the decode via the model's hint channel).
+     std::string surroundingContext(InputContext *ic) const;
+
++    SlothTrayIcon trayIcon_;
+     Instance *instance_;
+     ChewingConfig config_;
+     EventDispatcher dispatcher_;
